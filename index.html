@@ -1,176 +1,115 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Бот для платного клуба</title>
-<meta name="description" content="Демо-проект: Telegram-бот принимает людей в клуб, напоминает о продлении и сам закрывает доступ.">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Бот, который ведёт платный клуб">
-<meta property="og:description" content="Демо-проект: принимает людей, напоминает о продлении и сам закрывает доступ.">
-<meta property="og:url" content="https://aukashiv-tech.github.io/bot-klub/">
-<meta property="og:image" content="https://aukashiv-tech.github.io/bot-klub/img/oblozhka.png">
+<title>Фаза, боты для клубов</title>
+<meta name="claude:search" content="Страница-портфолио «Фаза» на русском: Telegram-боты для клубов, курсов и экспертов. Рассказывает, каких ботов можно заказать, и показывает пример, демо-клуб «Ужин решён» со скринами переписки. Тёмные сумерки, большая луна, фазы луны вместо шагов. Лендинг услуги, кейс.">
+<meta name="description" content="Бот встретит человека, ответит на вопросы, откроет доступ после оплаты и напомнит о продлении.">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Фаза. Боты для клубов, курсов и экспертов">
+<meta property="og:description" content="Бот встретит человека, ответит на вопросы, откроет доступ после оплаты и напомнит о продлении.">
+<meta property="og:url" content="https://aukashiv-tech.github.io/faza/"><meta property="og:image" content="https://aukashiv-tech.github.io/faza/img/oblozhka-faza.png">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@700;800&family=Golos+Text:wght@400;500;600&display=swap">
-<style>
-:root{--butter:#ffcf4d;--shade:#eeb52a;--plum:#3a1430;--tomato:#d9321f;--mint:#d5efdc;--paper:#fff}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;color-scheme:light;background:var(--paper);color:var(--plum);font:17px/1.55 "Golos Text",Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Geologica,"Arial Black",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.3vw,50px);font-weight:800}
-h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;max-width:20em}
-h3{font-size:20px;line-height:1.2;font-weight:700}
-p{margin:0;max-width:62ch}
-a{color:inherit}
-img{display:block;max-width:100%;height:auto}
-section,header,footer{padding:clamp(44px,6vw,84px) max(5vw,16px)}
-.in{max-width:1180px;margin:auto}
-.lead{margin-top:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:14px;background:var(--tomato);color:#fff;font-weight:600;text-decoration:none}
-.btn.two{background:#fff;color:var(--plum)}
-.btn:hover{filter:brightness(.94)}
-a:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.mag{position:absolute;width:52px;height:52px;filter:drop-shadow(0 4px 2px #3a143040)}
-/* дверца */
-header{background:linear-gradient(100deg,#ffd968,var(--butter) 60%,#f7c338);position:relative;padding-bottom:clamp(60px,7vw,96px);border-bottom:10px solid var(--plum)}
-header:before{content:"";position:absolute;left:0;right:0;top:64px;height:5px;background:var(--shade);box-shadow:0 2px 0 #ffe79f}
-.top{position:absolute;top:0;left:max(5vw,16px);right:max(5vw,16px);height:64px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px}
-.tag{background:var(--plum);color:#fff;border-radius:8px;padding:5px 12px}
-.door{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:64px}
-.pins{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
-.pin{position:relative;background:#fff;box-shadow:0 10px 18px #7a4b0038}
-.pin>.mag{top:-26px;left:calc(50% - 26px)}
-.pin.shot{padding:10px 10px 14px;transform:rotate(-2deg)}
-.pin.shot p{font-size:14px;padding:10px 4px 0;line-height:1.35}
-.pin.note{padding:34px 18px 20px;transform:rotate(2deg);margin-top:64px}
-.note ul{list-style:none;margin:12px 0 0;padding:0;font-size:15px;line-height:1.35}
-.note li{padding:9px 0 9px 26px;border-top:1px solid #ecdfe8;position:relative}
-.note li:before{content:"";position:absolute;left:3px;top:12px;width:12px;height:6px;border:solid var(--tomato);border-width:0 0 3px 3px;transform:rotate(-45deg)}
-.stack2{display:grid;gap:52px}.pin.more{transform:rotate(1.5deg)}
-/* руками */
-.swap{margin:32px 0 0;padding:0;list-style:none}
-.swap li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 40px;padding:18px 0;border-top:2px solid var(--plum)}
-.swap s{color:#7b5a72;text-decoration-color:var(--tomato);text-decoration-thickness:2px}
-.swap b{font-weight:600}
-/* путь */
-.path{background:var(--mint)}
-.steps{list-style:none;counter-reset:s;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 20px}
-.steps li{counter-increment:s;background:#fff;padding:34px 18px 22px;position:relative;box-shadow:0 8px 14px #1d4a2c22;font-size:16px;line-height:1.45}
-.steps li:before{content:counter(s);position:absolute;top:-22px;left:16px;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;font:700 20px/44px Geologica,sans-serif;text-align:center;box-shadow:0 4px 3px #3a143033}
-.steps li:last-child:before{background:var(--plum)}
-.steps h3{margin-bottom:6px}
-/* скрины */
-.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px;margin-top:36px;align-items:start}
-figure{margin:0}
-figure img{border-radius:16px;width:100%}
-figcaption{margin-top:12px;font-size:16px;line-height:1.45}
-.stub{border:3px dashed var(--tomato);border-radius:16px;background:#fff1c9;min-height:250px;display:grid;place-content:center;text-align:center;padding:24px;gap:6px}
-.stub b{font:700 22px Geologica,sans-serif;color:var(--tomato)}
-.stub span{font-size:15px}
-/* ценное */
-.best{background:var(--butter)}
-.best article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,64px);align-items:center;margin-top:40px}
-.best article:nth-of-type(even) .txt{order:2}
-.best h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
-.best p+p{margin-top:10px}
-/* молчит */
-.sit{margin:32px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-.sit div{padding:20px 0;border-top:2px solid var(--plum)}
-.sit dt{font-weight:600;font-size:18px}
-.sit dd{margin:6px 0 0}
-.demo{background:var(--plum);color:#fff}
-.demo ul{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
-.demo b{display:block;color:var(--butter);font-size:19px}
-.end{background:var(--butter);position:relative;overflow:clip}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0 0;padding:0;list-style:none}
-.how li{border-top:3px solid var(--plum);padding-top:14px}
-.small{font-size:15px;margin-top:16px}
-@media(max-width:900px){.door{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pins{max-width:620px;margin-top:28px}}
-@media(max-width:600px){.swap li,.sit,.demo ul,.how,.best article,.shots{grid-template-columns:minmax(0,1fr)}.best article:nth-of-type(even) .txt{order:0}.steps{grid-template-columns:minmax(0,1fr);gap:34px}.pins{grid-template-columns:minmax(0,1fr);gap:44px}.pin.note{margin-top:0}.pin.more{display:none}.btn{width:100%}.stub{min-height:200px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
-<svg id="sprites" width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="tomato" viewBox="0 0 64 64"><circle cx="32" cy="35" r="26" fill="#e23b25"/><path d="M56 26a26 26 0 0 1-40 30 26 26 0 0 0 40-30z" fill="#b5220f"/><ellipse cx="22" cy="27" rx="7" ry="4.500" fill="#ff8a70" transform="rotate(-35 22 27)"/><path d="M32 17l-14-5 9-2-2-7 7 5 6-6 0 8 10 1-9 4 2 7z" fill="#2f8a45"/></symbol>
-<symbol id="cuke" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#2f8a45"/><circle cx="32" cy="32" r="24" fill="#cdeeb0"/><circle cx="32" cy="32" r="15" fill="#b2e08f"/><g fill="#fffbe0"><ellipse cx="32" cy="23" rx="2.500" ry="5"/><ellipse cx="32" cy="41" rx="2.500" ry="5"/><ellipse cx="23" cy="32" rx="5" ry="2.500"/><ellipse cx="41" cy="32" rx="5" ry="2.500"/></g></symbol>
-<symbol id="egg" viewBox="0 0 64 64"><path d="M30 4c14-2 20 8 26 17s6 20-3 27-14 13-26 11S4 48 4 35 16 6 30 4z" fill="#fff"/><path d="M56 21c6 9 6 20-3 27s-14 13-26 11C15 57 8 52 5 42c9 9 20 11 31 6s18-14 20-27z" fill="#e9dfe8"/><circle cx="31" cy="31" r="13" fill="#ffa91f"/><ellipse cx="26" cy="26" rx="4" ry="2.500" fill="#ffe09a" transform="rotate(-35 26 26)"/></symbol>
-</svg>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@600;700&family=Golos+Text:wght@400;500;600&display=swap">
+<style>:root{--k:#2b1440;--m:#fbf1e6;--p:#f0a583;--h:#9b4a6d}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:#fff;color:var(--k);font:17px/1.55 "Golos Text",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geologica,Arial,sans-serif;font-weight:600;line-height:1.12;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(34px,4.4vw,54px)}h2{font-size:clamp(28px,3.4vw,40px);max-width:20em}h3{font-size:20px}
+p{margin:0;max-width:60ch}a{color:inherit}img{display:block;width:100%;height:auto;border-radius:14px}svg{display:block}
+section,header,footer{padding:clamp(48px,6.5vw,92px) max(5vw,18px)}.in{max-width:1160px;margin:auto}
+.lead{margin-top:18px}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.small{font-size:15px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:10px;background:var(--p);color:var(--k);font-weight:600;text-decoration:none}
+.btn.two{background:#6b3f66;color:var(--m)}.btn:hover{filter:brightness(1.07)}
+a:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+header{position:relative;background:linear-gradient(105deg,#2b1440 0,#4f284f 42%,#a85a68 76%,#e39a7c 100%);color:var(--m);padding-top:26px;padding-bottom:clamp(120px,12vw,170px);overflow:hidden}
+header .in{position:relative;z-index:2}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(36px,5vw,64px)}
+.brand{display:flex;align-items:center;gap:12px;font:600 27px/1 Geologica,sans-serif}.brand svg{width:46px;height:46px}
+.top a{text-decoration:none;font-weight:500;padding:12px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.sky{position:relative;max-width:460px;width:100%;justify-self:center;padding-top:62%}
+.moon{position:absolute;width:150%;left:-25%;top:-32%;max-width:none}.sky img{position:relative;box-shadow:0 18px 40px #2b144077}
+.stars{position:absolute;right:0;top:0;width:52%;height:75%}.hill{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(80px,9vw,130px);z-index:1}
+.milk{background:var(--m)}.sand{background:#f8dcc6}.peach{background:var(--p)}.night{background:var(--k);color:var(--m)}
+.ba{margin-top:36px;display:grid;gap:14px}.ba>div{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:center;gap:6px}.ba p{display:grid;grid-template-columns:52px minmax(0,1fr);gap:18px;align-items:center;border-radius:14px;padding:18px 22px;min-height:92px;max-width:none}
+.ba .was{background:#f3eef2;color:#6a5273}.ba .now{background:#f8dcc6;font-weight:600}.ba .arr{width:26px;justify-self:center}.ba .hd{margin-bottom:-2px}.ba .hd h3:last-child{grid-column:3}.ba small{display:none}
+.demo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}.demo p{margin-top:14px}
+.tag{display:inline-block;background:var(--p);color:var(--k);font-weight:600;font-size:15px;border-radius:8px;padding:5px 12px;margin-bottom:16px}
+.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 28px}
+.steps svg{width:76px;height:76px;margin-bottom:18px}.steps h3{margin-bottom:6px}.steps li{font-size:16px;line-height:1.5}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 28px;margin-top:36px;align-items:start}.shots .shots{grid-template-columns:minmax(0,1fr);margin:0}
+figure{margin:0}figcaption{margin-top:12px;font-size:16px;line-height:1.45}
+.best article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,64px);align-items:center;margin-top:44px}
+.best article:first-of-type{grid-template-columns:minmax(0,1fr)}.best article:nth-of-type(2) .txt{order:2}.best h3{font-size:clamp(22px,2.3vw,27px);margin-bottom:12px}.best p+p{margin-top:10px}
+.sit{margin:36px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 48px}.sit div{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px;grid-template-rows:auto 1fr}.sit svg{width:48px;grid-row:1/3}.sit dt{font-weight:600;font-size:18px}.sit dd{margin:4px 0 0}
+.end{background:linear-gradient(105deg,#2b1440 0,#4f284f 55%,#8d4b60 100%);color:var(--m)}.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:34px 0 0;padding:0;list-style:none}.how h3{margin-bottom:8px}.how li{border-top:1.500px solid #fbf1e666;padding-top:16px}
+footer{background:#1f0d30;color:var(--m);padding-block:30px}footer .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}footer .brand{font-size:22px}footer .brand svg{width:36px;height:36px}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}.kinds article{background:#fff;border-radius:14px;padding:24px 22px 22px;display:flex;flex-direction:column}.kinds .t{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}.kinds .t>svg{width:56px;height:56px}.kinds h3{margin-bottom:8px}
+.mark{font-size:14px;font-weight:600;line-height:1.3;color:#775c80;padding:4px 0}a.mark{background:var(--p);color:var(--k);border-radius:8px;padding:4px 10px;text-underline-offset:3px}
+.flow{list-style:none;margin:auto 0 0;padding:18px 0 0;display:flex;flex-wrap:wrap;gap:6px 0;font-size:14px;font-weight:600}.flow li{background:#f8dcc6;border-radius:20px;padding:4px 11px}.flow li+li{margin-left:16px;position:relative}.flow li+li:before{content:"";position:absolute;left:-16px;top:50%;width:16px;height:2px;background:var(--k)}
+.chain-t{margin-top:52px;font-weight:600}.chain{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.chain li{position:relative;padding-top:32px;padding-right:10px;font-weight:500;line-height:1.3}
+.chain li:before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--k);z-index:1}.chain li:not(:last-child):after{content:"";position:absolute;left:20px;right:0;top:9px;height:2px;background:var(--k)}.chain li:last-child:before{background:var(--p);box-shadow:0 0 0 2px var(--k)}
+.incl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;margin-top:36px;align-items:stretch}.incl>div{border-radius:14px;padding:28px 28px 18px}.incl ul{list-style:none;margin:16px 0 0;padding:0}.incl li{padding:11px 0 11px 32px;border-top:1.500px solid #2b144022;position:relative}
+.incl .you{background:#f8dcc6}.incl .me{background:var(--k);color:var(--m)}.incl .me li{border-color:#fbf1e633}.incl li:before{content:"";position:absolute;left:3px;top:18px;width:14px;height:7px;border:solid var(--p);border-width:0 0 2.500px 2.500px;transform:rotate(-45deg)}.incl .you li:before{width:9px;height:9px;top:20px;border:0;border-radius:50%;background:var(--h);transform:none}
+.ask{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:44px}.ask p{font-weight:600;font-size:19px}
+.anya{display:flex;align-items:center;gap:20px;margin-bottom:20px}.anya img{width:112px;height:112px;border-radius:50%;flex:none}.anya .tag{margin-bottom:10px}
+.xtra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 36px;margin-top:36px}.xtra div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;align-content:start}.xtra svg{width:44px;grid-row:1/3;color:var(--h)}.xtra h3{font-size:18px;margin-bottom:4px}
+@media(max-width:860px){.kinds,.xtra{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.sky{margin-top:34px;max-width:420px}.stars{display:none}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}header{background:linear-gradient(170deg,#2b1440 0,#4f284f 48%,#a85a68 80%,#e39a7c 100%)}}
+@media(max-width:620px){.incl,.kinds,.xtra{grid-template-columns:minmax(0,1fr)}.incl>div{padding:24px 18px 12px}.kinds{gap:14px}.xtra{gap:24px}.ba{gap:26px}.ba>div{grid-template-columns:minmax(0,1fr);gap:0}.ba .hd{display:none}.ba p{padding:14px 16px;min-height:0;grid-template-columns:46px minmax(0,1fr);gap:14px}.ba .was{border-radius:14px 14px 0 0}.ba .now{border-radius:0 0 14px 14px}.ba .arr{display:none}.ba small{display:block;font-size:14px;font-weight:600;opacity:.75}.anya img{width:92px;height:92px}.chain{grid-template-columns:minmax(0,1fr)}.chain li{padding:0 0 22px 36px}.chain li:last-child{padding-bottom:0}.chain li:not(:last-child):after{left:9px;right:auto;top:20px;bottom:0;width:2px;height:auto}.demo,.shots,.best article,.sit,.how{grid-template-columns:minmax(0,1fr)}.best article:nth-of-type(2) .txt{order:0}.btn{width:100%}.steps{grid-template-columns:minmax(0,1fr);gap:26px}.steps li{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:18px;grid-template-rows:auto 1fr}.steps svg{width:60px;height:60px;margin:0;grid-row:1/3}.end{background:linear-gradient(170deg,#2b1440,#5d2f57 60%,#8d4b60)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body>
+<header><svg class="stars" viewBox="0 0 700 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="232" cy="189" r="1.2" fill="#fff2dd" opacity="0.4"/><circle cx="197" cy="360" r="0.8" fill="#fff2dd" opacity="0.4"/><circle cx="140" cy="126" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="410" cy="328" r="0.8" fill="#fff2dd" opacity="0.7"/><circle cx="499" cy="232" r="1.2" fill="#fff2dd" opacity="0.7"/><circle cx="586" cy="98" r="1.2" fill="#fff2dd" opacity="0.4"/><circle cx="496" cy="119" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="273" cy="266" r="1.2" fill="#fff2dd" opacity="0.7"/><circle cx="388" cy="371" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="264" cy="49" r="0.8" fill="#fff2dd" opacity="0.7"/><circle cx="635" cy="193" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="59" cy="173" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="88" cy="254" r="1.7" fill="#fff2dd" opacity="1"/><circle cx="212" cy="297" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="65" cy="276" r="0.8" fill="#fff2dd" opacity="0.7"/><circle cx="198" cy="75" r="1.7" fill="#fff2dd" opacity="0.7"/><circle cx="598" cy="227" r="1.2" fill="#fff2dd" opacity="1"/><circle cx="365" cy="218" r="0.8" fill="#fff2dd" opacity="0.4"/><circle cx="615" cy="49" r="1.7" fill="#fff2dd" opacity="1"/><circle cx="321" cy="359" r="1.2" fill="#fff2dd" opacity="1"/><circle cx="506" cy="257" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="316" cy="76" r="1.2" fill="#fff2dd" opacity="1"/><circle cx="291" cy="261" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="519" cy="359" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="352" cy="124" r="0.8" fill="#fff2dd" opacity="0.7"/><circle cx="351" cy="112" r="1.2" fill="#fff2dd" opacity="0.4"/><circle cx="433" cy="130" r="1.2" fill="#fff2dd" opacity="0.7"/><circle cx="426" cy="89" r="1.7" fill="#fff2dd" opacity="0.7"/><circle cx="119" cy="85" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="206" cy="82" r="1.2" fill="#fff2dd" opacity="0.4"/><circle cx="13" cy="194" r="1.2" fill="#fff2dd" opacity="0.4"/><circle cx="582" cy="223" r="0.8" fill="#fff2dd" opacity="0.4"/><circle cx="419" cy="288" r="1.2" fill="#fff2dd" opacity="0.7"/><circle cx="427" cy="41" r="1.7" fill="#fff2dd" opacity="0.4"/><circle cx="295" cy="367" r="0.8" fill="#fff2dd" opacity="0.4"/><circle cx="87" cy="339" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="539" cy="184" r="0.8" fill="#fff2dd" opacity="1"/><circle cx="499" cy="362" r="0.8" fill="#fff2dd" opacity="1"/></svg><div class="in"><div class="top"><span class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 1 60 61" aria-hidden="true"><path d="M14 47L8 61l16-5a27 27 0 1 0-10-9z" fill="#f0a583"/><circle cx="19" cy="32" r="6.500" fill="#c9745f"/><circle cx="35.500" cy="32" r="6.500" fill="#c9745f"/><path d="M35.500 25.500a6.500 6.500 0 0 1 0 13z" fill="#2b1440"/><circle cx="52" cy="32" r="6.500" fill="#2b1440"/></svg>Фаза</span><a href="https://t.me/aukashi">@aukashi</a></div>
+<div class="hero"><div><h1>Делаю ботов для клубов, курсов и&nbsp;экспертов</h1>
+<p class="lead">Бот встретит человека, ответит на вопросы, откроет доступ после оплаты и напомнит о продлении. Расскажите, что сейчас отнимает у вас время, и вместе решим, что отдать боту.</p>
+<div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a><a class="btn two" href="#primer">Посмотреть пример</a></div></div>
+<div class="sky"><svg class="moon" viewBox="-330 -330 660 660" aria-hidden="true"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="m" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#ffe9c8"/><stop offset="1" stop-color="#f6c79c"/></radialGradient><radialGradient id="gl"><stop offset=".5" stop-color="#ffe3b3" stop-opacity=".5"/><stop offset="1" stop-color="#ffe3b3" stop-opacity="0"/></radialGradient></defs><circle r="330" fill="url(#gl)"/><circle r="200" fill="url(#m)"/><g fill="#e9b48d" opacity=".42" filter="url(#b)"><ellipse cx="-70" cy="-70" rx="62" ry="44"/><ellipse cx="-20" cy="-20" rx="50" ry="38"/><ellipse cx="70" cy="-85" rx="40" ry="28"/><ellipse cx="90" cy="20" rx="48" ry="58"/><ellipse cx="-105" cy="40" rx="34" ry="48"/></g></svg><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин из демо-бота: напоминание о продлении клуба"></div></div></div><svg class="hill" viewBox="0 -35 1400 165" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80q240-40 480-15t430-45 490 20v95H0z" fill="#5a2b50"/><path d="M0 105q300-30 640-8t760-25v60H0z" fill="#1f0d30"/></svg></header>
 
-<header><div class="top"><span class="tag">Демо-проект</span><span>Виктория, @aukashi</span></div>
-<div class="in door"><div>
-<h1>Бот принимает людей в платный клуб, напоминает о продлении и сам закрывает доступ</h1>
-<p class="lead">Собираю таких Telegram-ботов для экспертов, онлайн-школ и продюсеров. Показываю на клубе «Ужин решён»: каждую неделю участники получают меню ужинов и список покупок. Клуб и его хозяйка Аня вымышленные, а бот настоящий, его можно открыть и понажимать.</p>
-<div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a><a class="btn two" href="https://t.me/uzhin_klub_bot">Открыть демо-бота</a></div>
-</div>
-<div class="pins">
-<div class="stack2"><div class="pin shot"><svg class="mag"><use href="#tomato"/></svg><img src="img/03-dostup.webp" width="895" height="314" alt="Скрин из Telegram: бот прислал личную ссылку и срок доступа, ссылка закрыта плашкой"><p>Скрин из демо-бота. Ссылку в клуб я закрыла.</p></div>
-<div class="pin shot more"><svg class="mag"><use href="#egg"/></svg><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин: напоминание о конце срока"><p>Напоминание о продлении.</p></div></div>
-<div class="pin note"><svg class="mag"><use href="#cuke"/></svg><h3>Что делает бот</h3><ul><li>отдать подарок</li><li>рассказать о клубе</li><li>ответить на «дорого»</li><li>выдать ссылку</li><li>напомнить о сроке</li><li>закрыть доступ</li></ul></div>
-</div></div></header>
+<section class="milk" id="boty"><div class="in"><h2>Каких ботов я собираю</h2>
+<div class="kinds"><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><rect x="21" y="25" width="22" height="15" rx="3.500" fill="#f0a583"/><path d="M25.500 25v-4a6.500 6.500 0 0 1 13 0v4" fill="none" stroke="#f0a583" stroke-width="3.200"/><circle cx="32" cy="32.500" r="2.300" fill="#2b1440"/></g></svg><a class="mark" href="#primer">Есть в демо</a></div><h3>Платный клуб</h3><span>Сам пускает в канал после оплаты и закрывает доступ, когда срок вышел.</span><ol class="flow"><li>оплата</li><li>доступ</li><li>продление</li></ol></article><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 17l-4 21M34 17l-4 21M19 23.500h19M17.500 31.500h19"/><path d="M42 18v11M42 36v.01"/></g></g></svg><span class="mark">Под вашу задачу</span></div><h3>Кодовое слово в Instagram</h3><span>Человек пишет слово под Reels и сразу получает материал.</span><ol class="flow"><li>Reels</li><li>слово</li><li>директ</li></ol></article><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><rect x="21" y="26" width="22" height="14" rx="2.500" fill="#f0a583"/><rect x="18.500" y="19" width="27" height="6" rx="2" fill="#f0a583"/><path d="M32 19v21" stroke="#2b1440" stroke-width="2.600"/><path d="M32 18c-3-8-11-7-9-2 1 2 5 2 9 2zM32 18c3-8 11-7 9-2-1 2-5 2-9 2z" fill="none" stroke="#f0a583" stroke-width="2.400"/></g></svg><span class="mark">Под вашу задачу</span></div><h3>Воронка от подарка до курса</h3><span>Знакомит с продуктом и отвечает на вопросы, пока вы заняты.</span><ol class="flow"><li>подарок</li><li>прогрев</li><li>курс</li></ol></article><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="19" width="19" height="17" rx="3"/><path d="M37 25l9-5v15l-9-5z"/></g></g></svg><span class="mark">Под вашу задачу</span></div><h3>Вебинар</h3><span>Напоминает об эфире и пишет тем, кто не купил.</span><ol class="flow"><li>регистрация</li><li>эфир</li><li>запись</li></ol></article><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 32a10 10 0 1 0-1-8"/><path d="M21 17v8h8"/></g></g></svg><a class="mark" href="#vozvrat">Есть в демо</a></div><h3>Возврат клиентов</h3><span>Пишет тем, кто не оплатил, замолчал или не продлил. Не надоедает.</span><ol class="flow"><li>пауза</li><li>вопрос</li><li>напоминание</li></ol></article><article><div class="t"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 18h15a4 4 0 0 1 4 4v15H24a4 4 0 0 1-4-4z"/><path d="M26 25h7M26 31h7"/><circle cx="43" cy="20" r="2.500"/></g></g></svg><span class="mark">Под вашу задачу</span></div><h3>ИИ-помощник</h3><span>Отвечает по вашим материалам. Если не знает ответа, зовёт человека.</span><ol class="flow"><li>вопрос</li><li>материалы</li><li>ответ</li></ol></article></div>
+<p class="chain-t">Можно взять один или собрать цепочку:</p>
+<ol class="chain"><li>Reels</li><li>Кодовое слово</li><li>Подарок</li><li>Прогрев</li><li>Оплата</li><li>Клуб</li></ol>
+<div class="ask"><p>Нужен другой бот? Напишите, какую задачу он должен решать.</p><a class="btn" href="https://t.me/aukashi">Описать задачу</a></div></div></section>
 
-<section><div class="in"><h2>Что больше не нужно делать руками</h2>
-<ul class="swap">
-<li><s>Отправлять подарок каждому, кто пришёл</s><b>Человек нажимает кнопку, бот сразу отдаёт материал.</b></li>
-<li><s>В десятый раз отвечать, сколько стоит и что внутри</s><b>Бот понимает вопрос, написанный обычными словами, и отвечает по теме.</b></li>
-<li><s>Выдавать ссылки в закрытый канал</s><b>После оплаты приходит личная ссылка. Она пускает один раз и живёт сутки.</b></li>
-<li><s>Держать в таблице, у кого когда кончается срок</s><b>Бот помнит дату каждого и пишет за три дня.</b></li>
-<li><s>Искать и удалять тех, кто не продлил</s><b>Срок вышел, продления нет, и бот сам убирает человека из канала.</b></li>
-</ul></div></section>
+<section><div class="in"><h2>Что изменится с ботом</h2>
+<div class="ba"><div class="hd"><h3>Было</h3><h3>Стало</h3></div><div><p class="was"><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M46 14L17 25l11 5 5 11z"/><path d="M28 30l18-16"/></g></svg><span><small>Было</small>Отправляете подарки и ссылки вручную</span></p><svg class="arr" viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h21M16 3l7 7-7 7"/></g></svg><p class="now"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M36 17a11.500 11.500 0 1 0 7 16 10 10 0 0 1-7-16z"/></g></g></svg><span><small>Стало</small>Бот отдаёт их сразу, даже ночью</span></p></div><div><p class="was"><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="27" r="14"/><path d="M28 23.500c0-6 9-5 8.500 0-.3 3-4.500 3-4.500 6.500M32 34.500v.01"/></g></svg><span><small>Было</small>Снова и снова отвечаете, сколько стоит</span></p><svg class="arr" viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h21M16 3l7 7-7 7"/></g></svg><p class="now"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 27.500h.01M32 27.500h.01M42 27.500h.01"/></g></g></svg><span><small>Стало</small>На частые вопросы отвечает бот</span></p></div><div><p class="was"><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="15" width="30" height="24" rx="3"/><path d="M17 23h30M17 31h30M28 15v24"/></g></svg><span><small>Было</small>Сверяете сроки по таблице</span></p><svg class="arr" viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h21M16 3l7 7-7 7"/></g></svg><p class="now"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="19" width="24" height="19" rx="3"/><path d="M20 25.500h24M27 16v5M37 16v5M28 32l3 3 6-6"/></g></g></svg><span><small>Стало</small>Бот помнит дату и пишет за три дня</span></p></div><div><p class="was"><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="20" r="6"/><path d="M16 40c0-8 5-12 12-12s12 4 12 12M40 21h9"/></g></svg><span><small>Было</small>Сами удаляете тех, кто не продлил</span></p><svg class="arr" viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h21M16 3l7 7-7 7"/></g></svg><p class="now"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z" fill="#2b1440"/><g color="#f0a583"><rect x="21" y="25" width="22" height="15" rx="3.500" fill="#f0a583"/><path d="M25.500 25v-4a6.500 6.500 0 0 1 13 0v4" fill="none" stroke="#f0a583" stroke-width="3.200"/><circle cx="32" cy="32.500" r="2.300" fill="#2b1440"/></g></svg><span><small>Стало</small>Доступ закрывается сам</span></p></div></div></div></section>
 
-<section class="path"><div class="in"><h2>Путь человека от подарка до продления</h2>
-<ol class="steps">
-<li><h3>Подарок</h3>Пришёл из поста или сторис и получил 5 быстрых ужинов.</li>
-<li><h3>Знакомство</h3>Полезный совет и личная история Ани, по сообщению в день.</li>
-<li><h3>Предложение</h3>Что в клубе, сколько стоит, что списаний без спроса не будет.</li>
-<li><h3>Вопросы</h3>Дорого, нет времени, надо подумать. На каждое есть свой ответ.</li>
-<li><h3>Оплата</h3>Кнопка ведёт на страницу оплаты. В демо она ненастоящая.</li>
-<li><h3>Вход в клуб</h3>Личная ссылка и дата, до которой открыт доступ.</li>
-<li><h3>Напоминание</h3>За три дня до конца бот спрашивает, остаётся ли человек.</li>
-<li><h3>Остался или ушёл</h3>Продлил: плюс 30 дней. Не продлил: доступ закрыт, вернуться можно по кнопке.</li>
-</ol></div></section>
+<section class="night" id="primer"><div class="in demo"><div><div class="anya"><img src="img/anya.svg" width="240" height="240" alt="Аня, вымышленная хозяйка клуба"><div><span class="tag">Демо-проект</span><h2>Пример: клуб «Ужин решён»</h2></div></div>
+<p>Хозяйка клуба Аня каждую неделю выкладывает меню ужинов и список покупок. Аню и клуб я придумала, чтобы показать, как работает бот. Продаж и отзывов у них нет.</p>
+<p>Это демо-проект, а не рабочий бот клиента. Его можно открыть и пройти весь путь: деньги не спишутся, а дни сжаты до минут.</p>
+<div class="row"><a class="btn" href="https://t.me/uzhin_klub_bot">Открыть бота</a><a class="btn two" href="https://t.me/aukashi?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%92%D0%B8%D0%BA%D1%82%D0%BE%D1%80%D0%B8%D1%8F%21%20%D0%9F%D1%80%D0%B8%D1%88%D0%BB%D0%B8%D1%82%D0%B5%2C%20%D0%BF%D0%BE%D0%B6%D0%B0%D0%BB%D1%83%D0%B9%D1%81%D1%82%D0%B0%2C%20%D1%81%D1%85%D0%B5%D0%BC%D1%83%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%8B%20%D0%B1%D0%BE%D1%82%D0%B0%20%C2%AB%D0%A3%D0%B6%D0%B8%D0%BD%20%D1%80%D0%B5%D1%88%D1%91%D0%BD%C2%BB.">Получить схему бота</a></div>
+<p class="small">Бот замолчал? Нажмите «Получить схему бота», и я пришлю её в Telegram.</p></div>
+<figure><img src="img/02-oplata.webp" width="895" height="668" alt="Скрин: предложение клуба и демо-экран оплаты"><figcaption>Бот рассказывает о клубе и предупреждает, что оплата ненастоящая.</figcaption></figure></div></section>
 
-<section><div class="in"><h2>Как это выглядит в Telegram</h2>
-<div class="shots">
-<figure><img src="img/01-podarok.webp" width="895" height="668" alt="Скрин: бот напомнил о подарке и прислал список из пяти ужинов"><figcaption>Человек открыл бота и отвлёкся. Через две минуты пришло напоминание (в жизни через день), и подарок он всё-таки забрал.</figcaption></figure>
-<figure><img src="img/02-oplata.webp" width="895" height="668" alt="Скрин: предложение клуба за 990 рублей и демо-экран оплаты"><figcaption>Предложение и оплата. Бот прямо говорит, что это демо и деньги не спишутся.</figcaption></figure>
-<figure><img src="img/03-dostup.webp" width="895" height="314" alt="Скрин: доступ в клуб открыт, личная ссылка закрыта плашкой"><figcaption>Сразу после «оплаты» пришли личная ссылка и срок доступа.</figcaption></figure>
-<figure><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин: бот напоминает, что доступ закончится через 3 дня, кнопки «Продлить» и «Не продлевать»"><figcaption>Срок подходит к концу, и бот спрашивает, остаётся ли человек. В демо это случилось через три минуты после входа.</figcaption></figure>
-</div></div></section>
+<section class="sand"><div class="in"><h2>Какой путь проходит человек</h2>
+<ol class="steps"><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Подарок</h3><span>Аня дарит 5 быстрых ужинов.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g><path d="M32 2a30 30 0 0 1 0 60a15.0 30 0 0 0 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Знакомство</h3><span>Бот присылает совет и Анину историю.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g><path d="M32 2a30 30 0 0 1 0 60a0.0 30 0 0 0 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Предложение</h3><span>Показывает, что в клубе и сколько он стоит.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g><path d="M32 2a30 30 0 0 1 0 60a15.0 30 0 0 1 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Вопросы</h3><span>Отвечает на «дорого» и «нет времени».</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g><circle cx="32" cy="32" r="30" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Оплата</h3><span>В примере она ненастоящая.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 2a30 30 0 0 1 0 60a15.0 30 0 0 1 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Вход в клуб</h3><span>Бот присылает личную ссылку и дату окончания.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 2a30 30 0 0 1 0 60a0.0 30 0 0 0 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Напоминание</h3><span>За три дня до конца спрашивает, остаётся ли человек.</span></li><li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2b1440"/><g transform="matrix(-1 0 0 1 64 0)"><path d="M32 2a30 30 0 0 1 0 60a15.0 30 0 0 0 0 -60z" fill="#fff3dc"/></g><circle cx="32" cy="32" r="30" fill="none" stroke="#2b1440" stroke-width="2"/></svg><h3>Продление</h3><span>Остались: плюс 30 дней. Нет: доступ закрывается.</span></li></ol></div></section>
 
-<section class="best"><div class="in"><h2>Три вещи, ради которых такого бота и заказывают</h2>
-<article style="grid-template-columns:minmax(0,1fr)"><div class="txt"><h3>Не бросает тех, кто ушёл с оплаты</h3><p>Человек открыл оплату и пропал. Через час бот спросит, не случилось ли чего, через день напомнит ещё раз, через месяц напишет последнее сообщение. И всё, дальше он не надоедает.</p><p>Кто успел оплатить, этих напоминаний не получит.</p></div></article>
-<article><div class="txt"><h3>Отвечает на «дорого» и «я подумаю»</h3><p>На «дорого» бот считает цену за день и предлагает сначала бесплатно посмотреть меню. На «подумаю» спрашивает, когда напомнить, и пишет один раз в выбранный срок.</p><p>Если вопрос ему незнаком, он так и скажет. В рабочем боте такие вопросы можно передавать менеджеру.</p></div>
-<figure><img src="img/06-skidka.webp" width="897" height="456" alt="Скрин: бот отвечает, что скидок нет, и предлагает бесплатно посмотреть меню"><figcaption>Так бот ответил на сообщение «990 – это дорого, я хочу скидку».</figcaption></figure></article>
-<article><div class="txt"><h3>Сам закрывает доступ</h3><p>Когда срок кончился, бот убирает человека из канала и отключает его последнюю ссылку. Сверяться с таблицей и писать неловкое «вы забыли продлить» не придётся.</p><p>Передумал? В том же сообщении есть кнопка, чтобы вернуться.</p></div>
-<figure><img src="img/05-zakrytie.webp" width="900" height="448" alt="Скрин: человек отказался продлевать, бот закрыл вход в канал и оставил кнопку «Вернуться»"><figcaption>В демо доступ закрылся через пару минут после напоминания. В жизни это три дня.</figcaption></figure></article>
-</div></section>
+<section><div class="in"><h2>Как это выглядит в Telegram</h2><div class="shots">
+<figure><img src="img/01-podarok.webp" width="895" height="668" alt="Скрин: напоминание о подарке и список из пяти ужинов"><figcaption>Человек отвлёкся и не забрал подарок. Бот напомнил, и всё получилось.</figcaption></figure>
+<div class="shots"><figure><img src="img/03-dostup.webp" width="895" height="314" alt="Скрин: доступ открыт, личная ссылка закрыта плашкой"><figcaption>После оплаты приходит личная ссылка. Здесь я её закрыла.</figcaption></figure>
+<figure><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин: напоминание о конце срока с кнопками"><figcaption>Срок подходит к концу, и бот спрашивает, остаётся ли человек.</figcaption></figure></div></div></div></section>
 
-<section><div class="in"><h2>А если человек молчит, отказался или просит скидку</h2>
-<dl class="sit">
-<div><dt>Не забрал подарок</dt><dd>Через день бот напомнит один раз.</dd></div>
-<div><dt>Увидел предложение и молчит</dt><dd>Бот спросит, что смутило. Через неделю пришлёт идею простого ужина без продажи, ещё через месяц попрощается.</dd></div>
-<div><dt>Говорит «не сейчас»</dt><dd>Можно выбрать: завтра, через неделю или через месяц. Придёт одно сообщение.</dd></div>
-<div><dt>Отказался</dt><dd>Бот спросит причину и разрешение написать через месяц. Нет так нет.</dd></div>
-<div><dt>Написал «стоп»</dt><dd>Бот замолкает, пока человек сам не вернётся. Участнику клуба придёт только напоминание о конце срока.</dd></div>
-<div><dt>Просит скидку</dt><dd>В этом клубе скидок нет, и бот говорит об этом честно. Желающих он отмечает, а рассылку о скидке владелец запускает отдельно. В вашем боте можно иначе: например, особый путь для тех, кто спросил цену и не купил.</dd></div>
-</dl></div></section>
+<section class="peach best"><div class="in"><h2>За что я люблю этого бота</h2>
+<article id="vozvrat"><div class="txt"><h3>Помнит о тех, кто не оплатил</h3><p>Человек открыл оплату и отвлёкся. Через час бот спросит, всё ли получилось, через день напомнит ещё раз, через месяц напишет в последний. Тем, кто оплатил, эти сообщения не приходят.</p></div></article>
+<article><div class="txt"><h3>Спокойно отвечает на «дорого»</h3><p>Бот посчитает цену за день и предложит сначала бесплатно посмотреть меню. Если человек хочет подумать, спросит, когда ему напомнить.</p><p>Не знает ответа, так и скажет. В вашем боте такие вопросы можно передавать менеджеру.</p></div>
+<figure><img src="img/06-skidka.webp" width="897" height="456" alt="Скрин: бот отвечает, что скидок нет, и предлагает посмотреть меню"><figcaption>Ответ на сообщение «990 – это дорого, я хочу скидку».</figcaption></figure></article>
+<article><div class="txt"><h3>Сам закрывает доступ</h3><p>Срок закончился, человек не продлил, и бот убирает его из канала. Старая ссылка больше не работает.</p><p>Захочет вернуться, нажмёт кнопку в том же сообщении.</p></div>
+<figure><img src="img/05-zakrytie.webp" width="900" height="448" alt="Скрин: бот закрыл вход в канал и оставил кнопку «Вернуться»"><figcaption>В жизни между напоминанием и закрытием три дня, в примере пара минут.</figcaption></figure></article></div></section>
 
-<section class="demo"><div class="in"><h2>Что в этом демо понарошку</h2>
-<ul>
-<li><b>Аня и её клуб</b>Я их придумала. Отзывов и цифр продаж здесь нет, потому что продаж не было.</li>
-<li><b>Оплата</b>Деньги не списываются. В рабочем боте на этом месте будет ваш платёжный сервис.</li>
-<li><b>Время</b>Дни сжаты до минут, чтобы весь путь можно было пройти за один раз.</li>
-<li><b>Нагрузка</b>У демо есть дневной лимит сообщений, и я его ещё тестирую. Если бот замолчал или ответил невпопад, напишите мне.</li>
-</ul></div></section>
+<section class="milk"><div class="in"><h2>Если человек молчит, отказался или просит скидку</h2>
+<dl class="sit"><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><rect x="22" y="25" width="20" height="13" rx="2"/><path d="M20 20h24v5H20zM32 20v18M32 20c-3-7-10-6-8-2 1 2 5 2 8 2zM32 20c3-7 10-6 8-2-1 2-5 2-8 2z"/></svg><dt>Не забрал подарок</dt><dd>Через день бот напомнит, один раз.</dd></div><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><path d="M20 27.500h.01M32 27.500h.01M44 27.500h.01" stroke-width="6"/></svg><dt>Прочитал предложение и молчит</dt><dd>Бот спросит, что смутило. Через неделю пришлёт идею ужина, ещё через месяц попрощается.</dd></div><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><circle cx="32" cy="27.500" r="11"/><path d="M32 21v7l5 3"/></svg><dt>Говорит «не сейчас»</dt><dd>Бот предложит напомнить завтра, через неделю или через месяц.</dd></div><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><path d="M25 20.500l14 14M39 20.500l-14 14"/></svg><dt>Отказался</dt><dd>Бот спросит причину и можно ли написать через месяц. Если нельзя, не напишет.</dd></div><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><path d="M27 19v17M37 19v17" stroke-width="4"/></svg><dt>Написал «стоп»</dt><dd>Бот замолчит. Участнику клуба придёт только напоминание о конце срока.</dd></div><div><svg viewBox="0 0 64 64" fill="none" stroke="#2b1440" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 6h30a13 13 0 0 1 13 13v17a13 13 0 0 1-13 13H26L12 60V48a13 13 0 0 1-8-12V19A13 13 0 0 1 17 6z"/><path d="M41 18L23 37"/><circle cx="25" cy="21" r="3.500"/><circle cx="39" cy="34" r="3.500"/></svg><dt>Просит скидку</dt><dd>В этом клубе скидок нет, бот так и отвечает. Для вас можно придумать другой вариант, например промокод для тех, кто спросил цену и не купил.</dd></div></dl></div></section>
 
-<section class="end" id="contact"><div class="in"><h2>Сделаю такого бота под ваш клуб или курс</h2>
-<ol class="how">
-<li><h3>Вы присылаете задачу</h3>Готовое ТЗ или пару абзацев своими словами: что продаёте и что сейчас делаете руками.</li>
-<li><h3>Я собираю предложение</h3>Что войдёт в бота, что понадобится от вас, за какие сервисы нужно платить и сколько стоит работа.</li>
-<li><h3>Согласуем и начинаем</h3>Цена зависит от задачи, поэтому называю её после ТЗ.</li>
-</ol>
-<div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a><a class="btn two" href="https://t.me/uzhin_klub_bot">Открыть демо-бота</a></div>
-<p class="small">Виктория, Telegram: @aukashi</p>
-</div></section>
+<section id="vhodit"><div class="in"><h2>Стандартный пакет</h2>
+<div class="incl"><div class="you"><h3>Получаю от вас</h3><ul><li>Ответы на бриф: что продаёте, кому и что хотите поручить боту</li><li>Материалы для сообщений: описание продукта, цены, частые вопросы</li><li>Подарок для подписчиков: гайд, урок или чек-лист</li><li>Доступ к каналу и платёжному сервису</li><li>Оферту и правила возврата</li></ul></div>
+<div class="me"><h3>Делаю я</h3><ul><li>Проведу бриф и нарисую путь клиента</li><li>Напишу сообщения и кнопки</li><li>Соберу бота и настрою напоминания</li><li>Подключу оплату и закрытый канал</li><li>Настрою ответы на вопросы и возражения, до 15 тем</li><li>Проверю весь путь и сделаю тестовую оплату</li><li>Внесу правки, до двух кругов</li><li>Подготовлю пошаговую инструкцию: как менять тексты и цены, где смотреть заявки</li><li>14 дней после запуска бесплатно исправляю ошибки</li></ul></div></div>
+<p class="lead">Подписку на Salebot или ChatPlace, комиссию платёжного сервиса и рекламу вы оплачиваете отдельно.</p></div></section>
+
+<section class="milk" id="dop"><div class="in"><h2>Дополнительные услуги</h2>
+<div class="xtra"><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="27" r="4"/><circle cx="43" cy="17" r="4"/><circle cx="43" cy="37" r="4"/><path d="M25 27h5c6 0 3-10 9-10M30 27c6 0 3 10 9 10"/></g></svg><h3>Новые ветки и функции</h3><span>Если захотите больше, чем в согласованной схеме.</span></div><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="15" width="30" height="24" rx="3"/><circle cx="26" cy="23" r="2.500"/><path d="M18 36l9-8 6 5 6-7 8 8"/></g></svg><h3>Картинки и видео</h3><span>Обложки, карточки и ролики для бота.</span></div><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 32l-3 3a6.500 6.500 0 0 1-9-9l5-5a6.500 6.500 0 0 1 9 0M35 22l3-3a6.500 6.500 0 0 1 9 9l-5 5a6.500 6.500 0 0 1-9 0"/></g></svg><h3>Связь с сервисами</h3><span>GetCourse, CRM и таблицы.</span></div><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="14" width="26" height="26" rx="7"/><circle cx="32" cy="27" r="6"/><path d="M39.500 19.500v.01"/></g></svg><h3>Вход из Instagram</h3><span>Кодовое слово, которое приводит людей в вашего бота.</span></div><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="18" rx="12" ry="4.500"/><path d="M20 18v18c0 2.500 5 4.500 12 4.500s12-2 12-4.500V18M20 27c0 2.500 5 4.500 12 4.500s12-2 12-4.500"/></g></svg><h3>Перенос базы</h3><span>Перевезу подписчиков из другого сервиса.</span></div><div><svg viewBox="12 7 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="16" width="28" height="23" rx="3"/><path d="M18 24h28M26 13v6M38 13v6M25 32h14"/></g></svg><h3>Ведение каждый месяц</h3><span>Рассылки, правки и отчёт.</span></div></div></div></section>
+
+<section class="end"><div class="in"><h2>Давайте придумаем вашего бота</h2><ol class="how">
+<li><h3>Расскажите о задаче</h3>Пришлите ТЗ или напишите своими словами, что продаёте и что хочется упростить.</li>
+<li><h3>Получите предложение</h3>Я распишу, что будет в боте, что понадобится от вас и сколько это стоит.</li>
+<li><h3>Начинаем</h3>Согласуем детали, и я берусь за работу.</li></ol><div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a></div></div></section>
+<footer><div class="in"><span class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="4 1 60 61" aria-hidden="true"><path d="M14 47L8 61l16-5a27 27 0 1 0-10-9z" fill="#f0a583"/><circle cx="19" cy="32" r="6.500" fill="#c9745f"/><circle cx="35.500" cy="32" r="6.500" fill="#c9745f"/><path d="M35.500 25.500a6.500 6.500 0 0 1 0 13z" fill="#2b1440"/><circle cx="52" cy="32" r="6.500" fill="#2b1440"/></svg>Фаза</span><span>Виктория, Telegram: <a href="https://t.me/aukashi">@aukashi</a></span></div></footer>
 </body></html>
