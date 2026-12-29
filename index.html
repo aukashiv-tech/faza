@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бот для платного клуба</title>
+<meta name="description" content="Демо-проект: Telegram-бот принимает людей в клуб, напоминает о продлении и сам закрывает доступ.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Бот, который ведёт платный клуб">
+<meta property="og:description" content="Демо-проект: принимает людей, напоминает о продлении и сам закрывает доступ.">
+<meta property="og:url" content="https://aukashiv-tech.github.io/bot-klub/">
+<meta property="og:image" content="https://aukashiv-tech.github.io/bot-klub/img/oblozhka.png">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@700;800&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+:root{--butter:#ffcf4d;--shade:#eeb52a;--plum:#3a1430;--tomato:#d9321f;--mint:#d5efdc;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:var(--paper);color:var(--plum);font:17px/1.55 "Golos Text",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geologica,"Arial Black",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.3vw,50px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;max-width:20em}
+h3{font-size:20px;line-height:1.2;font-weight:700}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+section,header,footer{padding:clamp(44px,6vw,84px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.lead{margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;border-radius:14px;background:var(--tomato);color:#fff;font-weight:600;text-decoration:none}
+.btn.two{background:#fff;color:var(--plum)}
+.btn:hover{filter:brightness(.94)}
+a:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.mag{position:absolute;width:52px;height:52px;filter:drop-shadow(0 4px 2px #3a143040)}
+/* дверца */
+header{background:linear-gradient(100deg,#ffd968,var(--butter) 60%,#f7c338);position:relative;padding-bottom:clamp(60px,7vw,96px);border-bottom:10px solid var(--plum)}
+header:before{content:"";position:absolute;left:0;right:0;top:64px;height:5px;background:var(--shade);box-shadow:0 2px 0 #ffe79f}
+.top{position:absolute;top:0;left:max(5vw,16px);right:max(5vw,16px);height:64px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px}
+.tag{background:var(--plum);color:#fff;border-radius:8px;padding:5px 12px}
+.door{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:64px}
+.pins{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.pin{position:relative;background:#fff;box-shadow:0 10px 18px #7a4b0038}
+.pin>.mag{top:-26px;left:calc(50% - 26px)}
+.pin.shot{padding:10px 10px 14px;transform:rotate(-2deg)}
+.pin.shot p{font-size:14px;padding:10px 4px 0;line-height:1.35}
+.pin.note{padding:34px 18px 20px;transform:rotate(2deg);margin-top:64px}
+.note ul{list-style:none;margin:12px 0 0;padding:0;font-size:15px;line-height:1.35}
+.note li{padding:9px 0 9px 26px;border-top:1px solid #ecdfe8;position:relative}
+.note li:before{content:"";position:absolute;left:3px;top:12px;width:12px;height:6px;border:solid var(--tomato);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.stack2{display:grid;gap:52px}.pin.more{transform:rotate(1.5deg)}
+/* руками */
+.swap{margin:32px 0 0;padding:0;list-style:none}
+.swap li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 40px;padding:18px 0;border-top:2px solid var(--plum)}
+.swap s{color:#7b5a72;text-decoration-color:var(--tomato);text-decoration-thickness:2px}
+.swap b{font-weight:600}
+/* путь */
+.path{background:var(--mint)}
+.steps{list-style:none;counter-reset:s;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 20px}
+.steps li{counter-increment:s;background:#fff;padding:34px 18px 22px;position:relative;box-shadow:0 8px 14px #1d4a2c22;font-size:16px;line-height:1.45}
+.steps li:before{content:counter(s);position:absolute;top:-22px;left:16px;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;font:700 20px/44px Geologica,sans-serif;text-align:center;box-shadow:0 4px 3px #3a143033}
+.steps li:last-child:before{background:var(--plum)}
+.steps h3{margin-bottom:6px}
+/* скрины */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px;margin-top:36px;align-items:start}
+figure{margin:0}
+figure img{border-radius:16px;width:100%}
+figcaption{margin-top:12px;font-size:16px;line-height:1.45}
+.stub{border:3px dashed var(--tomato);border-radius:16px;background:#fff1c9;min-height:250px;display:grid;place-content:center;text-align:center;padding:24px;gap:6px}
+.stub b{font:700 22px Geologica,sans-serif;color:var(--tomato)}
+.stub span{font-size:15px}
+/* ценное */
+.best{background:var(--butter)}
+.best article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,5vw,64px);align-items:center;margin-top:40px}
+.best article:nth-of-type(even) .txt{order:2}
+.best h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:12px}
+.best p+p{margin-top:10px}
+/* молчит */
+.sit{margin:32px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.sit div{padding:20px 0;border-top:2px solid var(--plum)}
+.sit dt{font-weight:600;font-size:18px}
+.sit dd{margin:6px 0 0}
+.demo{background:var(--plum);color:#fff}
+.demo ul{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
+.demo b{display:block;color:var(--butter);font-size:19px}
+.end{background:var(--butter);position:relative;overflow:clip}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:32px 0 0;padding:0;list-style:none}
+.how li{border-top:3px solid var(--plum);padding-top:14px}
+.small{font-size:15px;margin-top:16px}
+@media(max-width:900px){.door{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.pins{max-width:620px;margin-top:28px}}
+@media(max-width:600px){.swap li,.sit,.demo ul,.how,.best article,.shots{grid-template-columns:minmax(0,1fr)}.best article:nth-of-type(even) .txt{order:0}.steps{grid-template-columns:minmax(0,1fr);gap:34px}.pins{grid-template-columns:minmax(0,1fr);gap:44px}.pin.note{margin-top:0}.pin.more{display:none}.btn{width:100%}.stub{min-height:200px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<svg id="sprites" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="tomato" viewBox="0 0 64 64"><circle cx="32" cy="35" r="26" fill="#e23b25"/><path d="M56 26a26 26 0 0 1-40 30 26 26 0 0 0 40-30z" fill="#b5220f"/><ellipse cx="22" cy="27" rx="7" ry="4.500" fill="#ff8a70" transform="rotate(-35 22 27)"/><path d="M32 17l-14-5 9-2-2-7 7 5 6-6 0 8 10 1-9 4 2 7z" fill="#2f8a45"/></symbol>
+<symbol id="cuke" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#2f8a45"/><circle cx="32" cy="32" r="24" fill="#cdeeb0"/><circle cx="32" cy="32" r="15" fill="#b2e08f"/><g fill="#fffbe0"><ellipse cx="32" cy="23" rx="2.500" ry="5"/><ellipse cx="32" cy="41" rx="2.500" ry="5"/><ellipse cx="23" cy="32" rx="5" ry="2.500"/><ellipse cx="41" cy="32" rx="5" ry="2.500"/></g></symbol>
+<symbol id="egg" viewBox="0 0 64 64"><path d="M30 4c14-2 20 8 26 17s6 20-3 27-14 13-26 11S4 48 4 35 16 6 30 4z" fill="#fff"/><path d="M56 21c6 9 6 20-3 27s-14 13-26 11C15 57 8 52 5 42c9 9 20 11 31 6s18-14 20-27z" fill="#e9dfe8"/><circle cx="31" cy="31" r="13" fill="#ffa91f"/><ellipse cx="26" cy="26" rx="4" ry="2.500" fill="#ffe09a" transform="rotate(-35 26 26)"/></symbol>
+</svg>
+
+<header><div class="top"><span class="tag">Демо-проект</span><span>Виктория, @aukashi</span></div>
+<div class="in door"><div>
+<h1>Бот принимает людей в платный клуб, напоминает о продлении и сам закрывает доступ</h1>
+<p class="lead">Собираю таких Telegram-ботов для экспертов, онлайн-школ и продюсеров. Показываю на клубе «Ужин решён»: каждую неделю участники получают меню ужинов и список покупок. Клуб и его хозяйка Аня вымышленные, а бот настоящий, его можно открыть и понажимать.</p>
+<div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a><a class="btn two" href="https://t.me/uzhin_klub_bot">Открыть демо-бота</a></div>
+</div>
+<div class="pins">
+<div class="stack2"><div class="pin shot"><svg class="mag"><use href="#tomato"/></svg><img src="img/03-dostup.webp" width="895" height="314" alt="Скрин из Telegram: бот прислал личную ссылку и срок доступа, ссылка закрыта плашкой"><p>Скрин из демо-бота. Ссылку в клуб я закрыла.</p></div>
+<div class="pin shot more"><svg class="mag"><use href="#egg"/></svg><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин: напоминание о конце срока"><p>Напоминание о продлении.</p></div></div>
+<div class="pin note"><svg class="mag"><use href="#cuke"/></svg><h3>Что делает бот</h3><ul><li>отдать подарок</li><li>рассказать о клубе</li><li>ответить на «дорого»</li><li>выдать ссылку</li><li>напомнить о сроке</li><li>закрыть доступ</li></ul></div>
+</div></div></header>
+
+<section><div class="in"><h2>Что больше не нужно делать руками</h2>
+<ul class="swap">
+<li><s>Отправлять подарок каждому, кто пришёл</s><b>Человек нажимает кнопку, бот сразу отдаёт материал.</b></li>
+<li><s>В десятый раз отвечать, сколько стоит и что внутри</s><b>Бот понимает вопрос, написанный обычными словами, и отвечает по теме.</b></li>
+<li><s>Выдавать ссылки в закрытый канал</s><b>После оплаты приходит личная ссылка. Она пускает один раз и живёт сутки.</b></li>
+<li><s>Держать в таблице, у кого когда кончается срок</s><b>Бот помнит дату каждого и пишет за три дня.</b></li>
+<li><s>Искать и удалять тех, кто не продлил</s><b>Срок вышел, продления нет, и бот сам убирает человека из канала.</b></li>
+</ul></div></section>
+
+<section class="path"><div class="in"><h2>Путь человека от подарка до продления</h2>
+<ol class="steps">
+<li><h3>Подарок</h3>Пришёл из поста или сторис и получил 5 быстрых ужинов.</li>
+<li><h3>Знакомство</h3>Полезный совет и личная история Ани, по сообщению в день.</li>
+<li><h3>Предложение</h3>Что в клубе, сколько стоит, что списаний без спроса не будет.</li>
+<li><h3>Вопросы</h3>Дорого, нет времени, надо подумать. На каждое есть свой ответ.</li>
+<li><h3>Оплата</h3>Кнопка ведёт на страницу оплаты. В демо она ненастоящая.</li>
+<li><h3>Вход в клуб</h3>Личная ссылка и дата, до которой открыт доступ.</li>
+<li><h3>Напоминание</h3>За три дня до конца бот спрашивает, остаётся ли человек.</li>
+<li><h3>Остался или ушёл</h3>Продлил: плюс 30 дней. Не продлил: доступ закрыт, вернуться можно по кнопке.</li>
+</ol></div></section>
+
+<section><div class="in"><h2>Как это выглядит в Telegram</h2>
+<div class="shots">
+<figure><img src="img/01-podarok.webp" width="895" height="668" alt="Скрин: бот напомнил о подарке и прислал список из пяти ужинов"><figcaption>Человек открыл бота и отвлёкся. Через две минуты пришло напоминание (в жизни через день), и подарок он всё-таки забрал.</figcaption></figure>
+<figure><img src="img/02-oplata.webp" width="895" height="668" alt="Скрин: предложение клуба за 990 рублей и демо-экран оплаты"><figcaption>Предложение и оплата. Бот прямо говорит, что это демо и деньги не спишутся.</figcaption></figure>
+<figure><img src="img/03-dostup.webp" width="895" height="314" alt="Скрин: доступ в клуб открыт, личная ссылка закрыта плашкой"><figcaption>Сразу после «оплаты» пришли личная ссылка и срок доступа.</figcaption></figure>
+<figure><img src="img/04-prodlenie.webp" width="895" height="298" alt="Скрин: бот напоминает, что доступ закончится через 3 дня, кнопки «Продлить» и «Не продлевать»"><figcaption>Срок подходит к концу, и бот спрашивает, остаётся ли человек. В демо это случилось через три минуты после входа.</figcaption></figure>
+</div></div></section>
+
+<section class="best"><div class="in"><h2>Три вещи, ради которых такого бота и заказывают</h2>
+<article style="grid-template-columns:minmax(0,1fr)"><div class="txt"><h3>Не бросает тех, кто ушёл с оплаты</h3><p>Человек открыл оплату и пропал. Через час бот спросит, не случилось ли чего, через день напомнит ещё раз, через месяц напишет последнее сообщение. И всё, дальше он не надоедает.</p><p>Кто успел оплатить, этих напоминаний не получит.</p></div></article>
+<article><div class="txt"><h3>Отвечает на «дорого» и «я подумаю»</h3><p>На «дорого» бот считает цену за день и предлагает сначала бесплатно посмотреть меню. На «подумаю» спрашивает, когда напомнить, и пишет один раз в выбранный срок.</p><p>Если вопрос ему незнаком, он так и скажет. В рабочем боте такие вопросы можно передавать менеджеру.</p></div>
+<figure><img src="img/06-skidka.webp" width="897" height="456" alt="Скрин: бот отвечает, что скидок нет, и предлагает бесплатно посмотреть меню"><figcaption>Так бот ответил на сообщение «990 – это дорого, я хочу скидку».</figcaption></figure></article>
+<article><div class="txt"><h3>Сам закрывает доступ</h3><p>Когда срок кончился, бот убирает человека из канала и отключает его последнюю ссылку. Сверяться с таблицей и писать неловкое «вы забыли продлить» не придётся.</p><p>Передумал? В том же сообщении есть кнопка, чтобы вернуться.</p></div>
+<figure><img src="img/05-zakrytie.webp" width="900" height="448" alt="Скрин: человек отказался продлевать, бот закрыл вход в канал и оставил кнопку «Вернуться»"><figcaption>В демо доступ закрылся через пару минут после напоминания. В жизни это три дня.</figcaption></figure></article>
+</div></section>
+
+<section><div class="in"><h2>А если человек молчит, отказался или просит скидку</h2>
+<dl class="sit">
+<div><dt>Не забрал подарок</dt><dd>Через день бот напомнит один раз.</dd></div>
+<div><dt>Увидел предложение и молчит</dt><dd>Бот спросит, что смутило. Через неделю пришлёт идею простого ужина без продажи, ещё через месяц попрощается.</dd></div>
+<div><dt>Говорит «не сейчас»</dt><dd>Можно выбрать: завтра, через неделю или через месяц. Придёт одно сообщение.</dd></div>
+<div><dt>Отказался</dt><dd>Бот спросит причину и разрешение написать через месяц. Нет так нет.</dd></div>
+<div><dt>Написал «стоп»</dt><dd>Бот замолкает, пока человек сам не вернётся. Участнику клуба придёт только напоминание о конце срока.</dd></div>
+<div><dt>Просит скидку</dt><dd>В этом клубе скидок нет, и бот говорит об этом честно. Желающих он отмечает, а рассылку о скидке владелец запускает отдельно. В вашем боте можно иначе: например, особый путь для тех, кто спросил цену и не купил.</dd></div>
+</dl></div></section>
+
+<section class="demo"><div class="in"><h2>Что в этом демо понарошку</h2>
+<ul>
+<li><b>Аня и её клуб</b>Я их придумала. Отзывов и цифр продаж здесь нет, потому что продаж не было.</li>
+<li><b>Оплата</b>Деньги не списываются. В рабочем боте на этом месте будет ваш платёжный сервис.</li>
+<li><b>Время</b>Дни сжаты до минут, чтобы весь путь можно было пройти за один раз.</li>
+<li><b>Нагрузка</b>У демо есть дневной лимит сообщений, и я его ещё тестирую. Если бот замолчал или ответил невпопад, напишите мне.</li>
+</ul></div></section>
+
+<section class="end" id="contact"><div class="in"><h2>Сделаю такого бота под ваш клуб или курс</h2>
+<ol class="how">
+<li><h3>Вы присылаете задачу</h3>Готовое ТЗ или пару абзацев своими словами: что продаёте и что сейчас делаете руками.</li>
+<li><h3>Я собираю предложение</h3>Что войдёт в бота, что понадобится от вас, за какие сервисы нужно платить и сколько стоит работа.</li>
+<li><h3>Согласуем и начинаем</h3>Цена зависит от задачи, поэтому называю её после ТЗ.</li>
+</ol>
+<div class="row"><a class="btn" href="https://t.me/aukashi">Написать мне</a><a class="btn two" href="https://t.me/uzhin_klub_bot">Открыть демо-бота</a></div>
+<p class="small">Виктория, Telegram: @aukashi</p>
+</div></section>
+</body></html>
